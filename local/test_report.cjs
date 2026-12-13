@@ -27,3 +27,26 @@ test("PDF escapes text, paginates and points to accurate object offsets", () => 
     assert(pdf.slice(Number(entry[1])).startsWith((index + 1) + " 0 obj"));
   }
 });
+
+const { readReport, compareReports } = require("../app.js");
+
+test("browser reports compare counts without treating moved lines as changes", () => {
+  const finding = {file: "config.env", line: 1, title: "Debug mode enabled"};
+  const build = findings => readReport(JSON.stringify({version: 1, checked: 1, skipped: 0, capped: 0, findings}));
+  const older = build([finding, {...finding, title: "Wildcard CORS setting"}]);
+  const newer = build([{...finding, line: 8}, {...finding, title: "Possible hardcoded secret"}]);
+  const result = compareReports(older, newer);
+  assert.deepEqual([result.added, result.removed, result.shared], [1, 1, 1]);
+  assert.equal(result.rows.length, 2);
+  assert.throws(() => build([{...finding, title: "unknown rule"}]), /Invalid browser report/);
+  assert.throws(() => readReport('{"findings":[]}'), /Invalid browser report/);
+});
+
+test("browser PDF labels its checker and retains the maintainer link", () => {
+  const pdf = pdfReport({summary: {scanner: "browser", scanner_status: "completed", count: 0, checked: 1, skipped: 0}, findings: []});
+  assert.match(pdf, /Browser Security Report/);
+  assert.match(pdf, /Browser rules/);
+  assert.ok(pdf.includes("1 checked / 0 skipped"));
+  assert.ok(pdf.includes("https://github.com/Rohitbokam"));
+  assert.doesNotMatch(pdf, /Python Security Report/);
+});
