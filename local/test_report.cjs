@@ -20,7 +20,7 @@ test("PDF escapes text, paginates and points to accurate object offsets", () => 
   const pdf = pdfReport({...report, findings: Array(60).fill(report.findings[0])});
   assert(pdf.startsWith("%PDF-"));
   assert(pdf.includes("Review \\(assert\\)."));
-  assert.match(pdf, /\/Count [2-9]/);
+  assert(Number(pdf.match(/\/Count (\d+)/)[1]) > 1);
   const offset = Number(pdf.match(/startxref\n(\d+)/)[1]);
   assert.equal(pdf.slice(offset, offset + 4), "xref");
   for (const [index, entry] of [...pdf.matchAll(/^(\d{10}) 00000 n /gm)].entries()) {
