@@ -29,6 +29,7 @@ docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
 The app accepts same-origin requests on localhost and 127.0.0.1. It does not retain source or reports. Keep it local; this is not a hardened multi-user upload service.
 
 ## Tests and deployment
+- Dependency audit: pip-audit 2.10.1 queried the Python Packaging Advisory Database via PyPI. It reported no known advisories for the three packages explicitly pinned in local/requirements.txt at the time of testing. GitHub Actions can repeat this check and publish JSON. Transitive packages are not covered by this check.
 
 - Live GitHub Pages sample: two files checked, three expected findings.
 - GitHub Actions: repository Gitleaks run succeeded and published a redacted report.
@@ -38,8 +39,8 @@ The app accepts same-origin requests on localhost and 127.0.0.1. It does not ret
 
 ## Not implemented
 
-- Advisory database and infrastructure scans, history and reporting formats beyond JSON, GitHub user authentication, scheduled scans, and a shared backend.
+- Dependency scans beyond the three direct Python pins, infrastructure scans, history and reporting formats beyond JSON, GitHub user authentication, scheduled scans, and a shared backend.
 - No autonomous URL or API exploitation, remote target probing, or credential testing. No AI integrations.
 - These checks can miss issues and can produce false positives. Review findings before treating them as security defects.
 
-Next defensive stage: scan pinned dependency manifests against a vulnerability database and show results alongside the static analysis report.
+Next defensive stage: audit fully locked transitive dependencies and bring the audit results into the dashboard.
