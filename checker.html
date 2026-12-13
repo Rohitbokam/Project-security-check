@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="A private, browser-based check for likely exposed secrets and risky project settings.">
+  <title>Checker | Project Security Check</title>
+  <link rel="stylesheet" href="style.css?v=workspace-1">
+  <script src="local/report.js?v=reports-2" defer></script>
+  <script src="app.js?v=reports-2" defer></script>
+</head>
+<body class="public checker-page">
+  <main id="top">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="./">◇ Project Security Check</a>
+      <div class="nav-links">
+        <a href="./">About the project</a>
+        <a href="#compare">Compare reports</a>
+        <a href="https://github.com/Rohitbokam/project-security-check#run-the-python-workbench">Local setup ↗</a>
+      </div>
+    </nav>
+    <div class="workspace-title">
+      <div><p class="eyebrow">PROJECT SECURITY CHECK</p><h1>Security checker</h1>
+      <p>Check files or pasted code. The contents stay in this tab.</p></div>
+      <span class="privacy-pill">◇ Browser only</span>
+    </div>
+    <div class="layout studio-layout">
+      <section aria-labelledby="review">
+        <h2 id="review"><span class="step">01</span> Review your code</h2>
+        <p id="limits">Choose up to 50 UTF-8 files, up to 1 MiB each.</p>
+        <label for="files">Project files</label>
+        <input id="files" type="file" multiple aria-describedby="limits">
+        <div class="actions"><button id="scan" type="button">Check selected files</button></div>
+        <details>
+          <summary>Paste source or settings instead</summary>
+          <p><label for="source">Source or config text</label><textarea id="source" rows="6" maxlength="1048576" spellcheck="false" autocomplete="off"></textarea></p>
+          <button id="check-paste" type="button">Check pasted text</button>
+        </details>
+      </section>
+      <section aria-labelledby="results">
+        <h2 id="results"><span class="step">02</span> Review findings</h2>
+        <progress id="progress" value="0" max="1" aria-label="Files processed"></progress>
+        <p id="status" role="status">Nothing checked yet.</p>
+        <label for="findings-filter">Filter by file or rule</label>
+        <input type="search" id="findings-filter" placeholder="e.g. debug or settings.env" disabled>
+        <p id="filter-status" role="status" class="note"></p>
+        <ul id="findings"></ul>
+        <div class="actions">
+          <button id="export-pdf" type="button" disabled>Download PDF</button>
+          <button id="export" type="button" class="secondary" disabled>Download JSON</button>
+          <button id="clear" type="button" class="secondary">Clear session</button>
+        </div>
+      </section>
+    </div>
+    <section class="compare-card" aria-labelledby="compare">
+      <div class="compare-copy">
+        <p class="eyebrow">CHANGE REVIEW</p>
+        <h2 id="compare">What changed?</h2>
+        <p>Compare two JSON exports from this dashboard. Line shifts alone don’t change the result.</p>
+        <p class="note">Compare the same files for a fair check. A missing finding is not proof of a fix.</p>
+      </div>
+      <div class="compare-controls">
+        <p><label for="older-report">Older JSON report</label><input id="older-report" type="file" accept=".json,application/json"></p>
+        <p><label for="newer-report">Newer JSON report</label><input id="newer-report" type="file" accept=".json,application/json"></p>
+        <button type="button" id="compare-reports">Compare reports</button>
+        <p id="comparison-status" role="status"></p>
+        <ul id="comparison"></ul>
+      </div>
+    </section>
+    <p class="note workspace-note">Review findings before acting on them. No findings does not mean no risk.</p>
+    <footer>Built by <a href="https://github.com/Rohitbokam">Rohit Bokam</a> · <a href="https://github.com/Rohitbokam/project-security-check">View source on GitHub</a></footer>
+  </main>
+</body>
+</html>
