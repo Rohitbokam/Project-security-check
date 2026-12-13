@@ -147,3 +147,30 @@ body.public { font-family: "Aptos", "Segoe UI", system-ui, sans-serif; }
 .public #comparison-status { margin-top: .7rem; font-weight: 650; }
 .public #comparison:empty, .public #comparison-status:empty, .public #filter-status:empty { display: none; }
 @media (max-width: 45rem) { .public .compare-card { grid-template-columns: 1fr; } }
+
+.public .nav-cta { border: 1px solid #204c36; border-radius: .65rem; padding: .25rem .6rem; }
+.public .about-panel, .public .faq-panel { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
+.public .about-panel { position: relative; isolation: isolate; overflow: hidden; min-height: 14rem; background: #e5efe2; padding-right: clamp(1.2rem, 10vw, 10rem); }
+.public .about-panel h2, .public .how-panel h2, .public .faq-panel h2 { margin: 0; font-size: clamp(1.85rem, 5vw, 3.5rem); letter-spacing: -.055em; line-height: 1; }
+.public .orbit-art { position: absolute; z-index: -1; right: -2rem; bottom: -3.5rem; width: 12rem; aspect-ratio: 1; display: grid; place-items: center; color: #29583e; opacity: .36; }
+.public .orbit-art span { font-size: 4rem; }
+.public .orbit-art i { position: absolute; inset: 0; border: 1px solid #29583e; border-radius: 50%; transform: rotate(35deg) scaleY(.55); }
+.public .orbit-art i:last-child { animation: orbit 13s linear infinite; }
+@keyframes orbit { to { transform: rotate(395deg) scaleY(.55); } }
+.public .how-panel { padding-block: 2rem; }
+.public .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; padding: 0; list-style: none; }
+.public .feature-grid li { padding: 1.15rem; border-radius: 1rem; background: #f2f5ec; border: 1px solid var(--line); transition: transform .2s, background .2s; }
+.public .feature-grid li:hover { transform: translateY(-4px); background: #e7efe1; }
+.public .feature-grid li span { color: #245c41; font: 700 .82rem/1 system-ui; }
+.public .feature-grid h3 { margin: .55rem 0 .25rem; font-size: 1.25rem; }
+.public .feature-grid p { margin: 0; color: var(--muted); }
+.public .faq-panel { align-items: start; padding-block: 1.8rem; }
+.public .faq-panel details { margin: 0; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.public .faq-panel details p { margin-bottom: .25rem; }
+.public .workspace-title { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 1.5rem; padding: clamp(1rem,4vw,2.5rem); background: radial-gradient(ellipse at top right,#dcecdc,#fffefa 65%); border-radius: 1.3rem; border: 1px solid var(--line); animation: rise .48s ease-out both; }
+.public .workspace-title h1 { font-size: clamp(2.5rem,6vw,4.15rem); }
+.public .workspace-title p:last-child { margin-bottom: 0; color: var(--muted); }
+.public .privacy-pill { color: #204c36; padding: .45rem .8rem; border: 1px solid #c0d4c1; border-radius: 8rem; background: #eff6eb; font-weight: 700; }
+.public.checker-page .studio-layout section { animation: rise .48s .08s ease-out both; }
+.public .workspace-note { margin: 1.2rem 0; }
+@media (max-width: 42rem) { .public .about-panel, .public .faq-panel, .public .feature-grid { grid-template-columns: 1fr; gap: .65rem; } .public .about-panel { padding-right: 1rem; } .public .orbit-art { opacity: .16; } }
