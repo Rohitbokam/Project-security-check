@@ -1,23 +1,27 @@
 # Project status
 
-## Working today
+## Working features
 
-- Public browser-only dashboard: checks selected text files for likely hardcoded secrets, private key markers, debug mode, and wildcard CORS. Files stay in the browser.
-- Repository secret scan: GitHub Actions ran Gitleaks 8.30.1 in a container and produced a redacted JSON artifact.
-- Local Python analyzer: checks syntax and runs Bandit 1.9.1 on one UTF-8 Python file (128 KiB max). The browser shows actual completed stages and findings and downloads a JSON report. Uploaded source is passed as scanner input, never run.
+- The public GitHub Pages dashboard checks selected UTF-8 files for likely secrets and risky project settings. It does not upload them.
+- GitHub Actions runs Gitleaks on tracked repository files and saves a redacted JSON report.
+- The local workbench checks Python syntax and runs Bandit on pasted source or one UTF-8 Python file (up to 128 KiB). It streams actual results, displays severity counts, and downloads PDF, CSV, or JSON reports. It never executes submitted code.
+- The workbench reviews pasted HTTP response headers for four basic configuration observations. It does not request URLs, return pasted header values, or validate the full policy.
+- The responsive UI includes an animated radar graphic and respects system reduced-motion settings. Progress comes from completed scanner work, not the animation.
 
-## Run the local analyzer
+## Run the local workbench
 
-From the repository root, use Python 3.12. Create a virtual environment and activate it, or use its Python executable directly.
+From the repository root, use Python 3.12. On Linux install the pinned runtime set. On Windows or another system use the direct requirements because platform dependencies can differ.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -r local/requirements.txt
+python -m pip install -r local/requirements.lock
 python -m uvicorn local.server:app --host 127.0.0.1 --port 8765 --no-proxy-headers --no-access-log
 ```
 
-Open http://localhost:8765. On Windows, activate with `.venv\Scripts\Activate.ps1`. For Docker, build from the repository root and publish only to loopback:
+Open http://localhost:8765. On Windows, activate with `.venv\Scripts\Activate.ps1` and use `python -m pip install -r local/requirements.txt`.
+
+Docker is optional. Build from the repository root and publish only to loopback:
 
 ```sh
 docker build -f local/Dockerfile -t project-security-check .
@@ -26,21 +30,12 @@ docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
   -p 127.0.0.1:8765:8765 project-security-check
 ```
 
-The app accepts same-origin requests on localhost and 127.0.0.1. It does not retain source or reports. Keep it local; this is not a hardened multi-user upload service.
+Keep the server local. It accepts same-origin requests only, retains no submitted source or reports, and does not offer multi-user authentication or isolation.
 
-## Tests and deployment
-- Dependency audit: pip-audit 2.10.1 queried the Python Packaging Advisory Database via PyPI. It reported no known advisories for the three packages explicitly pinned in local/requirements.txt at the time of testing. GitHub Actions can repeat this check and publish JSON. Transitive packages are not covered by this check.
+## Testing and release limits
 
-- Live GitHub Pages sample: two files checked, three expected findings.
-- GitHub Actions: repository Gitleaks run succeeded and published a redacted report.
-- Local application: five integration tests passed using the real Bandit package. Tests cover a finding and redaction, clean source, syntax errors, non-execution, request validation, and UI routes. Run `python -m pip install httpx`, then `python -m unittest local.test_server -v`.
-- Dockerfile provided; image build not verified in the development environment because Docker was unavailable.
-- Pages hosts the static dashboard. The Python backend is local only and has not been deployed publicly.
-
-## Not implemented
-
-- Dependency scans beyond the three direct Python pins, infrastructure scans, history and reporting formats beyond JSON, GitHub user authentication, scheduled scans, and a shared backend.
-- No autonomous URL or API exploitation, remote target probing, or credential testing. No AI integrations.
-- These checks can miss issues and can produce false positives. Review findings before treating them as security defects.
-
-Next defensive stage: audit fully locked transitive dependencies and bring the audit results into the dashboard.
+- Run `node --test local/test_headers.cjs local/test_report.cjs` for offline header rules and report generation.
+- Install `httpx==0.28.1` for tests, then run `python -m unittest local.test_server -v` for the real Bandit integration.
+- Python CI tests the workbench and audits the Linux runtime lock with pip-audit. Check the latest [workflow result](https://github.com/Rohitbokam/project-security-check/actions/workflows/python-checks.yml) for findings or lookup errors; a timeout is not a clean audit. The Docker image build is not yet verified.
+- GitHub Pages serves the browser-only checker. The Python workbench and its downloads require the local server.
+- No active website or API testing, remote probes, exploited vulnerability verification, continuous remote scans, or publicly deployed backend. No AI integration, scan history, or general-purpose multi-language analysis. Findings can miss issues or flag benign code; inspect them before treating them as confirmed.
