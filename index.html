@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Project Security Check</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">LOCAL FILE REVIEW</p>
+      <h1>Project Security Check</h1>
+      <p>Spot likely exposed secrets and risky settings before you ship.</p>
+    </header>
+    <section aria-labelledby="review">
+      <h2 id="review">Review files</h2>
+      <p id="limits">Choose up to 50 source or config files, 1 MiB each. File contents stay in your browser.</p>
+      <label for="files">Project files</label>
+      <input id="files" type="file" multiple aria-describedby="limits">
+      <div class="actions">
+        <button id="scan" type="button">Check selected files</button>
+        <button id="demo" type="button" class="secondary">Try a sample</button>
+      </div>
+      <progress id="progress" value="0" max="1" aria-label="Files processed"></progress>
+      <p id="status" role="status">No files checked yet.</p>
+    </section>
+    <section aria-labelledby="results">
+      <h2 id="results">Findings</h2>
+      <ul id="findings"></ul>
+      <p class="note">Results are suggestions, not proof of a vulnerability or a clean bill of health. This tool does not contact or test websites.</p>
+    </section>
+  </main>
+</body>
+</html>
