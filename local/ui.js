@@ -4,11 +4,32 @@ const file = byId("file");
 const scan = byId("scan");
 const cancel = byId("cancel");
 const report = byId("report");
+const csv = byId("csv");
+const pdf = byId("pdf");
+const counts = byId("counts");
 const progress = byId("progress");
 const status = byId("status");
 const list = byId("findings");
 let current, reportData;
 let findings = [];
+
+function showCounts() {
+  const totals = {};
+  for (const {severity} of findings) totals[severity] = (totals[severity] || 0) + 1;
+  counts.replaceChildren();
+  for (const severity of ["HIGH", "MEDIUM", "LOW", "ERROR"]) {
+    const badge = document.createElement("span");
+    badge.dataset.severity = severity;
+    badge.textContent = severity + " " + (totals[severity] || 0);
+    counts.append(badge);
+  }
+}
+
+function enableReports(enabled) {
+  for (const button of [report, csv, pdf]) button.disabled = !enabled;
+}
+
+showCounts();
 
 file.addEventListener("change", async () => {
   const selected = file.files[0];
@@ -33,6 +54,7 @@ function showEvent(data) {
   if (data.type === "finding") {
     const finding = data.finding;
     findings.push(finding);
+    showCounts();
     const item = document.createElement("li");
     item.textContent = [
       finding.severity, finding.title, finding.file + ":" + (finding.line ?? "?"),
@@ -51,7 +73,7 @@ function showEvent(data) {
     else status.textContent = data.count + " potential findings" +
       (data.truncated ? " (showing the first 250)." : ".");
     reportData = { summary: data, findings };
-    report.disabled = false;
+    enableReports(true);
   }
   if (data.type === "error") throw new Error(data.message);
 }
@@ -60,9 +82,11 @@ scan.addEventListener("click", async () => {
   current = new AbortController();
   scan.disabled = true;
   cancel.disabled = false;
-  report.disabled = true;
+  enableReports(false);
+  progress.classList.add("running");
   progress.value = 0;
   findings = [];
+  showCounts();
   reportData = null;
   list.replaceChildren();
   status.textContent = "Submitting source to the local server…";
@@ -89,17 +113,22 @@ scan.addEventListener("click", async () => {
     status.textContent = error.name === "AbortError" ? "Scan canceled." : error.message;
   } finally {
     current = null;
+    progress.classList.remove("running");
     scan.disabled = false;
     cancel.disabled = true;
   }
 });
 
 cancel.addEventListener("click", () => current?.abort());
-report.addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(reportData, null, 2)], {type: "application/json"}));
+function download(data, mime, extension) {
+  const url = URL.createObjectURL(new Blob([data], {type: mime}));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "python-security-report.json";
+  link.download = "python-security-report." + extension;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+}
+
+report.addEventListener("click", () => download(JSON.stringify(reportData, null, 2), "application/json", "json"));
+csv.addEventListener("click", () => download(csvReport(reportData), "text/csv", "csv"));
+pdf.addEventListener("click", () => download(pdfReport(reportData), "application/pdf", "pdf"));
