@@ -50,3 +50,13 @@ test("browser PDF labels its checker and retains the maintainer link", () => {
   assert.ok(pdf.includes("https://github.com/Rohitbokam"));
   assert.doesNotMatch(pdf, /Python Security Report/);
 });
+
+test("comparison tracks repeated findings and accepts prior browser exports", () => {
+  const finding = {file: "config.env", line: 1, title: "Debug mode enabled"};
+  const report = {checked: 1, skipped: 0, capped: 0, findings: [finding]};
+  const older = readReport(JSON.stringify(report));
+  const newer = readReport(JSON.stringify({...report, findings: [finding, {...finding, line: 2}]}));
+  const result = compareReports(older, newer);
+  assert.deepEqual([result.added, result.removed, result.shared], [1, 0, 1]);
+  assert.deepEqual(result.rows.map(({older, newer}) => [older, newer]), [[1, 2]]);
+});
