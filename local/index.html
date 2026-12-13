@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Local Python Security Check</title>
+  <title>Project Security Check</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/report.js" defer></script>
   <script src="/ui.js" defer></script>
+  <script src="/headers.js" defer></script>
 </head>
 <body>
   <main>
-    <p class="eyebrow">DEFENSIVE SOURCE ANALYSIS</p>
-    <h1>Local Python Security Check</h1>
-    <p>Checks Python syntax, then runs Bandit without executing your source.</p>
+    <header>
+      <p class="eyebrow">OFFLINE WORKBENCH · PYTHON & HTTP</p>
+      <h1>Project Security Check</h1>
+      <p>Review Python code and saved response headers. No source execution, remote probes, or uploads to a third-party service.</p>
+      <span class="badge">Local analysis</span>
+    </header>
     <section>
+      <h2><span class="step">01</span> Python analysis</h2>
       <label for="source">Python source</label>
       <textarea id="source" rows="9" cols="28" maxlength="131072" spellcheck="false"></textarea>
       <p><label for="file">Or select a UTF-8 Python file (128 KiB max)</label>
@@ -21,14 +27,27 @@
         <button id="scan" type="button">Check source</button>
         <button id="cancel" type="button" class="secondary" disabled>Cancel</button>
         <button id="report" type="button" class="secondary" disabled>Download JSON</button>
+        <button id="csv" type="button" class="secondary" disabled>Download CSV</button>
+        <button id="pdf" type="button" class="secondary" disabled>Download PDF</button>
       </div>
       <progress id="progress" max="2" value="0" aria-label="Analysis steps completed"></progress>
       <p id="status" role="status">Ready to scan.</p>
     </section>
     <section>
-      <h2>Findings</h2>
+      <h2><span class="step">02</span> Findings</h2>
+      <p id="counts" class="counts" aria-label="Severity totals"></p>
       <ul id="findings"></ul>
       <p class="note">Potential findings only. Reports omit source snippets and are not stored by the app.</p>
+    </section>
+    <section>
+      <h2><span class="step">03</span> Review saved HTTP headers</h2>
+      <p>Paste response headers you already have. This check never makes a web request or sends the pasted text.</p>
+      <label for="headers">HTTP response headers</label>
+      <textarea id="headers" rows="6" cols="28" maxlength="16384" spellcheck="false"></textarea>
+      <p><label><input id="https-response" type="checkbox" checked> Response came from HTTPS</label></p>
+      <button id="check-headers" type="button">Review headers</button>
+      <p id="header-status" role="status"></p>
+      <ul id="header-results"></ul>
     </section>
   </main>
 </body>
