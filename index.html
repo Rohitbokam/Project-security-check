@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Project Security Check</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=24799ce">
   <script src="app.js" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <p class="eyebrow">LOCAL FILE REVIEW</p>
+      <p class="eyebrow">DEFENSIVE SECURITY WORKBENCH</p>
       <h1>Project Security Check</h1>
       <p>Spot likely exposed secrets and risky settings before you ship.</p>
+      <span class="badge">Browser only · No uploads</span>
     </header>
     <section aria-labelledby="review">
-      <h2 id="review">Review files</h2>
+      <h2 id="review"><span class="step">01</span> Review files</h2>
       <p id="limits">Choose up to 50 source or config files, 1 MiB each. File contents stay in your browser.</p>
       <label for="files">Project files</label>
       <input id="files" type="file" multiple aria-describedby="limits">
@@ -28,9 +29,14 @@
       <p id="status" role="status">No files checked yet.</p>
     </section>
     <section aria-labelledby="results">
-      <h2 id="results">Findings</h2>
+      <h2 id="results"><span class="step">02</span> Findings</h2>
       <ul id="findings"></ul>
       <p class="note">Results are suggestions, not proof of a vulnerability or a clean bill of health. This tool does not contact or test websites.</p>
+    </section>
+    <section aria-labelledby="workbench">
+      <h2 id="workbench"><span class="step">03</span> Local Python workbench</h2>
+      <p>Run Bandit, review saved HTTP headers and download a PDF, CSV, or JSON scan report on your computer.</p>
+      <p><a href="https://github.com/Rohitbokam/project-security-check/blob/main/PROJECT_STATUS.md#run-the-local-workbench">Open the local setup guide</a></p>
     </section>
   </main>
 </body>
