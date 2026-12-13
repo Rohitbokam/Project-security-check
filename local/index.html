@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Python Security Check</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">DEFENSIVE SOURCE ANALYSIS</p>
+    <h1>Local Python Security Check</h1>
+    <p>Checks Python syntax, then runs Bandit without executing your source.</p>
+    <section>
+      <label for="source">Python source</label>
+      <textarea id="source" rows="9" cols="42" maxlength="131072" spellcheck="false"></textarea>
+      <p><label for="file">Or select a UTF-8 Python file (128 KiB max)</label>
+      <input id="file" type="file" accept=".py,text/x-python"></p>
+      <div class="actions">
+        <button id="scan" type="button">Check source</button>
+        <button id="cancel" type="button" class="secondary" disabled>Cancel</button>
+        <button id="report" type="button" class="secondary" disabled>Download JSON</button>
+      </div>
+      <progress id="progress" max="2" value="0" aria-label="Analysis steps completed"></progress>
+      <p id="status" role="status">Ready to scan.</p>
+    </section>
+    <section>
+      <h2>Findings</h2>
+      <ul id="findings"></ul>
+      <p class="note">Potential findings only. Reports omit source snippets and are not stored by the app.</p>
+    </section>
+  </main>
+</body>
+</html>
