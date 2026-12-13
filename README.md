@@ -1,12 +1,12 @@
 # Project Security Check
 
-[Open the live dashboard](https://rohitbokam.github.io/project-security-check/) · [Project status](PROJECT_STATUS.md) · [GitHub Actions](https://github.com/Rohitbokam/project-security-check/actions)
+[Project homepage](https://rohitbokam.github.io/project-security-check/) · [Open the checker directly](https://rohitbokam.github.io/project-security-check/checker.html) · [Project status](PROJECT_STATUS.md) · [GitHub Actions](https://github.com/Rohitbokam/project-security-check/actions)
 
 Project Security Check is a defensive code-review tool. It has two parts: a lightweight checker you can use in your browser, and a Python workbench that runs on your computer. Neither needs an account, API key, or AI service.
 
 ## Use the browser checker
 
-1. Open the [live dashboard](https://rohitbokam.github.io/project-security-check/) and select **Open the checker**.
+1. Open the [project homepage](https://rohitbokam.github.io/project-security-check/) and select **Open the checker**, or go directly to the [workspace](https://rohitbokam.github.io/project-security-check/checker.html).
 2. Select up to 50 UTF-8 source or configuration files (1 MiB each) and select **Check selected files**. Or expand **Paste source or settings instead** and select **Check pasted text**.
 3. Filter by file name or rule to focus the on-screen list. **Download PDF** and **Download JSON** always include the full report. **Clear session** clears the current inputs, findings and comparison from the page.
 4. Under **Compare reports**, pick an older and a newer JSON export from the browser dashboard (up to 8 MiB each). It counts occurrences by file name and rule, ignoring line shifts. Keep names unique and review the same files both times. A finding missing from the newer report is not proof of a fix; a file may have been skipped, renamed or excluded. Local Bandit JSON uses a different format.
