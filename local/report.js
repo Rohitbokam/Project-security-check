@@ -12,33 +12,79 @@ function csvReport(report) {
 }
 
 function pdfReport(report) {
+  const profile = "https://github.com/Rohitbokam";
   const ascii = value => String(value).normalize("NFKD").replace(/[^ -~]/g, "?");
-  const wrap = value => ascii(value).match(/.{1,86}(?:\s|$)|.{1,86}/g) || [""];
-  const rows = [
-    "Project Security Check | Python report",
-    "Scanner: " + report.summary.scanner_status,
-    "Tool: Bandit " + (report.summary.bandit_version || "not run"),
-    "UTC: " + (report.summary.scanned_at || "not recorded"),
-    "Findings: " + report.summary.count + (report.summary.truncated ? " (partial listing)" : ""),
-    "Potential findings only. Source snippets are omitted.", ""
+  const literal = value => "(" + ascii(value).replace(/[\\()]/g, "\\$&") + ")";
+  const text = (x, y, value, size = 10, font = "F1", color = "0.10 0.17 0.25") =>
+    color + " rg BT /" + font + " " + size + " Tf " + x + " " + y + " Td " + literal(value) + " Tj ET\n";
+  const box = (x, y, w, h, color) => color + " rg " + [x, y, w, h].join(" ") + " re f\n";
+  const wrap = value => ascii(value).match(/.{1,78}(?:\s|$)|.{1,78}/g) || [""];
+  const {summary, findings} = report;
+  const heading = summary.scanner_status === "completed" ? "Analysis completed" : "Bandit not run";
+  const colors = {HIGH: "0.58 0.13 0.20", MEDIUM: "0.49 0.29 0.07", LOW: "0.07 0.35 0.46", ERROR: "0.58 0.13 0.20"};
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>", "",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>"
   ];
-  for (const [severity, tool, rule, file, line, title, fix] of reportRows(report).slice(1)) {
-    rows.push(...wrap("[" + severity + "] " + tool + " " + rule + " | " + file + ":" + (line || "?") + " | " + title),
-      ...wrap(fix), "");
-  }
+  const template = () =>
+    box(0, 646, 612, 146, "0.06 0.12 0.19") +
+    box(0, 642, 612, 4, "0.26 0.81 0.68") +
+    text(40, 753, "DEFENSIVE SOURCE ANALYSIS", 10, "F2", "0.50 0.91 0.82") +
+    text(40, 717, "Project Security Check", 29, "F2", "1 1 1") +
+    text(40, 684, "Python Security Report", 17, "F1", "0.83 0.90 0.94") +
+    "0.50 0.91 0.82 RG 2.4 w 522 743 m 541 750 l 560 743 l 560 723 l 552 712 l 541 706 l 530 712 l 522 723 l h S\n" +
+    "531 728 m 538 721 l 551 736 l S\n";
+
   const pages = [];
-  const objects = ["<< /Type /Catalog /Pages 2 0 R >>", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>"];
-  for (let start = 0; start < rows.length; start += 47) {
-    const lines = rows.slice(start, start + 47);
-    const page = objects.length + 1;
-    pages.push(page + " 0 R");
-    const escape = line => ascii(line).replace(/[\\()]/g, "\\$&");
-    const stream = "BT /F1 10 Tf 14 TL 40 745 Td\n" +
-      lines.map(line => "(" + escape(line) + ") Tj T*").join("\n") + "\nET\n";
-    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents " + (page + 1) + " 0 R >>",
-      "<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream");
+  let page = template();
+  let y = 496;
+  page += box(40, 530, 532, 84, "0.93 0.96 0.98") +
+    text(54, 593, heading, 13, "F2") +
+    text(54, 572, "Scanner: " + (summary.bandit_version ? "Bandit " + summary.bandit_version : "Python syntax checker")) +
+    text(54, 551, "UTC: " + (summary.scanned_at?.slice(0, 19).replace("T", " ") || "Not recorded")) +
+    text(360, 593, summary.count + (summary.count === 1 ? " finding" : " findings"), 13, "F2") +
+    text(360, 572, summary.truncated ? "Partial listing" : "Full listing") +
+    text(40, 507, "Findings", 14, "F2");
+
+  function nextPage() {
+    pages.push(page);
+    page = template() + text(40, 603, "Findings continued", 14, "F2");
+    y = 590;
   }
-  objects[1] = "<< /Type /Pages /Kids [" + pages.join(" ") + "] /Count " + pages.length + " >>";
+
+  for (const [severity, tool, rule, file, line, title, fix] of reportRows(report).slice(1)) {
+    const lines = [
+      ...wrap(title),
+      ...wrap(tool + " / " + rule + "   |   " + file + ":" + (line || "?")),
+      ...wrap(fix)
+    ];
+    const height = 36 + lines.length * 14;
+    if (y - height < 76) nextPage();
+    page += box(40, y - height, 532, height, "0.95 0.97 0.98") +
+      box(40, y - height, 4, height, colors[severity] || "0.21 0.39 0.51") +
+      text(55, y - 19, severity, 10, "F2", colors[severity]);
+    lines.forEach((value, i) => { page += text(55, y - 37 - i * 14, value, 9.5, "F3"); });
+    y -= height + 12;
+  }
+  if (!findings.length) page += text(40, 478, "No findings were reported for this input.");
+  pages.push(page);
+
+  const references = [];
+  pages.forEach((content, i) => {
+    const pageId = objects.length + 1;
+    references.push(pageId + " 0 R");
+    const stream = content + box(40, 68, 532, 1, "0.78 0.84 0.88") +
+      text(40, 55, "Project maintainer: Rohit Bokam", 9, "F2") +
+      text(40, 40, profile, 9, "F1", "0.05 0.31 0.48") +
+      text(490, 55, "Page " + (i + 1) + " / " + pages.length, 9) +
+      text(40, 24, "Potential findings only. Source snippets omitted. Not a security certification.", 8);
+    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Annots [" + (pageId + 2) + " 0 R] /Contents " + (pageId + 1) + " 0 R >>",
+      "<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream",
+      "<< /Type /Annot /Subtype /Link /Rect [40 35 220 51] /Border [0 0 0] /A << /S /URI /URI " + literal(profile) + " >> >>");
+  });
+  objects[1] = "<< /Type /Pages /Kids [" + references.join(" ") + "] /Count " + pages.length + " >>";
   const offsets = [];
   let pdf = "%PDF-1.4\n";
   objects.forEach((object, index) => {
