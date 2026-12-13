@@ -1,0 +1,45 @@
+name: Python scanner checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, local-python-analysis]
+    paths:
+      - 'local/**'
+      - '.github/workflows/python-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test offline header rules and reports
+        run: node --test local/test_headers.cjs local/test_report.cjs
+      - name: Test the local analyzer
+        run: |
+          python -m pip install -r local/requirements.lock httpx==0.28.1
+          python -m pip check
+          python -m unittest local.test_server -v
+      - name: Audit pinned Python packages
+        run: |
+          python -m pip install pip-audit==2.10.1
+          mkdir -p audit-report
+          python -m pip_audit -r local/requirements.lock --no-deps --disable-pip --strict \
+            --progress-spinner off --timeout 15 --format json -o audit-report/dependencies.json
+      - name: Save the dependency audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-dependency-audit
+          path: audit-report/dependencies.json
+          if-no-files-found: ignore
+          retention-days: 7

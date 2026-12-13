@@ -1,13 +1,13 @@
 # Project Security Check
 
-[Open the dashboard](https://rohitbokam.github.io/project-security-check/) and try the sample or select project files. Findings appear as each file is checked. The browser does not upload files or display matched credentials. No account, API key, or AI service is used.
+[Open the public dashboard](https://rohitbokam.github.io/project-security-check/) to try the sample or check your own files for likely hardcoded credentials, private key markers, debug settings, and wildcard CORS. Files stay in your browser. No account, API key, or AI service is used.
 
-## What works now
+## Run the local Python workbench
 
-- Checks selected UTF-8 files for likely hardcoded credentials, private key markers, debug mode and wildcard CORS.
-- Shows the filename, line and a suggested fix without displaying the matched value.
-- Runs directly on GitHub Pages.
+Check Python syntax, stream actual Bandit findings, and save a PDF, CSV, or JSON report. You can also paste HTTP response headers for a basic offline review. Nothing probes or contacts a target site. The local workbench never executes submitted source.
 
-## Limits
+See [setup instructions, tests, and limits](PROJECT_STATUS.md). GitHub Pages hosts the browser-only dashboard. The Bandit workbench and its report downloads run on your own computer.
 
-This release is a local-file checker, not a production scanner backend. It does not probe websites or APIs, execute uploaded code, check dependencies against advisory databases, or guarantee that a project is secure. There are no placeholders for features that have not been implemented.
+[GitHub Actions](https://github.com/Rohitbokam/project-security-check/actions) runs a repository secret check with Gitleaks and Python dependency audits with pip-audit. Reports are available as workflow artifacts when the tools complete.
+
+These tools identify possible issues, not proof that a site or project is vulnerable or secure.
