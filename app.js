@@ -46,62 +46,97 @@ function checkText(text) {
 if (typeof module !== "undefined") module.exports = { checkText };
 
 if (typeof document !== "undefined") {
-  const files = document.querySelector("#files");
-  const scan = document.querySelector("#scan");
-  const demo = document.querySelector("#demo");
-  const progress = document.querySelector("#progress");
-  const status = document.querySelector("#status");
-  const list = document.querySelector("#findings");
+  const byId = id => document.getElementById(id);
+  const files = byId("files");
+  const scan = byId("scan");
+  const source = byId("source");
+  const checkPaste = byId("check-paste");
+  const clear = byId("clear");
+  const progress = byId("progress");
+  const status = byId("status");
+  const list = byId("findings");
+  const exportReport = byId("export");
+  let report;
+  byId("demo")?.remove();
 
   function showFinding(name, finding) {
     const item = document.createElement("li");
     const heading = document.createElement("strong");
     heading.textContent = finding.title;
-    item.append(heading, name + ":" + finding.line + " — " + finding.fix);
+    item.append(heading, name + ":" + finding.line + " · " + finding.fix);
     list.append(item);
   }
 
+  function resetResults() {
+    report = null;
+    list.replaceChildren();
+    progress.max = 1;
+    progress.value = 0;
+    status.textContent = "Nothing checked yet.";
+    if (exportReport) exportReport.disabled = true;
+  }
+
   async function review(selection) {
+    resetResults();
     if (!selection.length || selection.length > 50) {
       status.textContent = "Choose between 1 and 50 files.";
       return;
     }
-
-    scan.disabled = demo.disabled = files.disabled = true;
+    const controls = [scan, files, source, checkPaste, clear].filter(Boolean);
+    controls.forEach(control => control.disabled = true);
+    const results = { checked: 0, skipped: 0, capped: 0, findings: [] };
+    progress.max = selection.length;
     try {
-      list.replaceChildren();
-      progress.max = selection.length;
-      progress.value = 0;
-      let checked = 0, skipped = 0, found = 0, capped = 0;
-
       for (const file of selection) {
-        status.textContent = "Checking file " + (checked + skipped + 1) + " of " + selection.length + "…";
+        status.textContent = "Checking " + (progress.value + 1) + " of " + selection.length + "…";
         await new Promise(resolve => setTimeout(resolve, 0));
         try {
           if (file.size > 1048576) throw new Error("Large file");
           const text = await file.text();
-          if (text.includes("\0") || text.includes("\uFFFD")) throw new Error("Not UTF-8 text");
+          if (text.includes(String.fromCharCode(0)) || text.includes("�")) throw new Error("Not UTF-8 text");
           const result = checkText(text);
-          for (const finding of result.findings) showFinding(file.name, finding);
-          found += result.findings.length;
-          capped += Number(result.truncated);
-          checked++;
+          for (const finding of result.findings) {
+            showFinding(file.name, finding);
+            results.findings.push({ file: file.name, ...finding });
+          }
+          results.capped += Number(result.truncated);
+          results.checked++;
         } catch {
-          skipped++;
+          results.skipped++;
         }
-        progress.value = checked + skipped;
+        progress.value = results.checked + results.skipped;
       }
-
-      status.textContent = checked + " checked · " + skipped + " skipped · " + found + " findings" +
-        (capped ? " · " + capped + " files reached the 50-findings limit" : "") + ".";
+      status.textContent = results.checked + " checked · " + results.skipped + " skipped · " + results.findings.length + " findings" +
+        (results.capped ? " · " + results.capped + " reached the 50-findings limit" : "") + ".";
+      if (results.checked) {
+        report = results;
+        if (exportReport) exportReport.disabled = false;
+      }
     } finally {
-      scan.disabled = demo.disabled = files.disabled = false;
+      controls.forEach(control => control.disabled = false);
     }
   }
 
   scan.addEventListener("click", () => review(Array.from(files.files)));
-  demo.addEventListener("click", () => review([
-    new File(['APP_DEBUG=true\nAPI_KEY="demo-value-not-a-real-key"\n'], "sample.env"),
-    new File(['CORS_ORIGIN="*"\n'], "sample.conf")
-  ]));
+  checkPaste?.addEventListener("click", () => {
+    if (!source.value.trim()) {
+      resetResults();
+      status.textContent = "Paste some source or config text first.";
+      return;
+    }
+    review([new File([source.value], "pasted-text")]);
+  });
+  clear?.addEventListener("click", () => {
+    files.value = source.value = "";
+    resetResults();
+  });
+  exportReport?.addEventListener("click", () => {
+    if (!report) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "project-security-findings.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 }
