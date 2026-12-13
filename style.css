@@ -123,3 +123,7 @@ body.public { color-scheme: light; color: #202822; background: #f7f8f2; --line: 
 @media (max-width: 56rem) { .public .tiles { opacity: .38; } .public .tile:nth-child(2), .public .tile:nth-child(6) { display: none; } }
 @media (max-width: 40rem) { .public .layout { grid-template-columns: 1fr; gap: 0; } .public header { min-height: 24rem; } .public .tile:nth-child(3), .public .tile:nth-child(5) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .public *, .public *::before, .public *::after { animation: none !important; transition: none !important; } }
+
+.public #findings li strong { color: #245c41; }
+.public details { margin-top: .9rem; }
+.public summary { cursor: pointer; font-weight: 650; }
