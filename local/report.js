@@ -20,6 +20,7 @@ function pdfReport(report) {
   const box = (x, y, w, h, color) => color + " rg " + [x, y, w, h].join(" ") + " re f\n";
   const wrap = value => ascii(value).match(/.{1,78}(?:\s|$)|.{1,78}/g) || [""];
   const {summary, findings} = report;
+  const browserCheck = summary.scanner === "browser";
   const heading = summary.scanner_status === "completed" ? "Analysis completed" : "Bandit not run";
   const colors = {HIGH: "0.58 0.13 0.20", MEDIUM: "0.49 0.29 0.07", LOW: "0.07 0.35 0.46", ERROR: "0.58 0.13 0.20"};
   const objects = [
@@ -33,7 +34,7 @@ function pdfReport(report) {
     box(0, 642, 612, 4, "0.26 0.81 0.68") +
     text(40, 753, "DEFENSIVE SOURCE ANALYSIS", 10, "F2", "0.50 0.91 0.82") +
     text(40, 717, "Project Security Check", 29, "F2", "1 1 1") +
-    text(40, 684, "Python Security Report", 17, "F1", "0.83 0.90 0.94") +
+    text(40, 684, browserCheck ? "Browser Security Report" : "Python Security Report", 17, "F1", "0.83 0.90 0.94") +
     "0.50 0.91 0.82 RG 2.4 w 522 743 m 541 750 l 560 743 l 560 723 l 552 712 l 541 706 l 530 712 l 522 723 l h S\n" +
     "531 728 m 538 721 l 551 736 l S\n";
 
@@ -42,8 +43,9 @@ function pdfReport(report) {
   let y = 496;
   page += box(40, 530, 532, 84, "0.93 0.96 0.98") +
     text(54, 593, heading, 13, "F2") +
-    text(54, 572, "Scanner: " + (summary.bandit_version ? "Bandit " + summary.bandit_version : "Python syntax checker")) +
+    text(54, 572, "Scanner: " + (browserCheck ? "Browser rules" : summary.bandit_version ? "Bandit " + summary.bandit_version : "Python syntax checker")) +
     text(54, 551, "UTC: " + (summary.scanned_at?.slice(0, 19).replace("T", " ") || "Not recorded")) +
+    (browserCheck ? text(360, 551, summary.checked + " checked / " + summary.skipped + " skipped") : "") +
     text(360, 593, summary.count + (summary.count === 1 ? " finding" : " findings"), 13, "F2") +
     text(360, 572, summary.truncated ? "Partial listing" : "Full listing") +
     text(40, 507, "Findings", 14, "F2");
