@@ -6,19 +6,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="A private, browser-based check for likely exposed secrets and risky project settings.">
   <title>Project Security Check</title>
-  <link rel="stylesheet" href="style.css?v=reports-2">
-  <script src="local/report.js?v=reports-2" defer></script>
-  <script src="app.js?v=reports-2" defer></script>
+  <link rel="stylesheet" href="style.css?v=workspace-1">
 </head>
-<body class="public">
+<body class="public landing-page">
   <main id="top">
     <nav class="nav" aria-label="Main navigation">
       <a class="brand" href="#top">◇ Project Security Check</a>
       <div class="nav-links">
-        <a href="#review">Checker</a>
-        <a href="#compare">Compare reports</a>
-        <a href="#scope">What it checks</a>
+        <a href="#about">About</a>
+        <a href="#how">How it works</a>
         <a href="https://github.com/Rohitbokam/project-security-check#run-the-python-workbench">Local setup ↗</a>
+        <a class="nav-cta" href="checker.html">Open checker ↗</a>
       </div>
     </nav>
     <header>
@@ -29,58 +27,30 @@
       <div class="hero-copy">
         <p class="eyebrow">PRIVATE BY DESIGN</p>
         <h1>Check your code<br><span>before you ship.</span></h1>
-        <p>Spot likely exposed secrets and risky settings. Your files and pasted text stay in this tab.</p>
-        <a class="cta" href="#review">Open the checker ↓</a>
+        <p>A quick defensive review for likely exposed credentials and risky settings. No uploads or account required.</p>
+        <a class="cta" href="checker.html">Open the checker ↗</a>
       </div>
     </header>
-    <div class="workbench-intro"><p class="eyebrow">THE WORKBENCH</p><h2>From code to findings.</h2><p>Check your files, focus on a rule, then take the report with you.</p></div>
-    <div class="layout studio-layout">
-      <section aria-labelledby="review">
-        <h2 id="review"><span class="step">01</span> Review your code</h2>
-        <p id="limits">Choose up to 50 UTF-8 files, up to 1 MiB each.</p>
-        <label for="files">Project files</label>
-        <input id="files" type="file" multiple aria-describedby="limits">
-        <div class="actions"><button id="scan" type="button">Check selected files</button></div>
-        <details>
-          <summary>Paste source or settings instead</summary>
-          <p><label for="source">Source or config text</label><textarea id="source" rows="6" maxlength="1048576" spellcheck="false" autocomplete="off"></textarea></p>
-          <button id="check-paste" type="button">Check pasted text</button>
-        </details>
-      </section>
-      <section aria-labelledby="results">
-        <h2 id="results"><span class="step">02</span> Review findings</h2>
-        <progress id="progress" value="0" max="1" aria-label="Files processed"></progress>
-        <p id="status" role="status">Nothing checked yet.</p>
-        <label for="findings-filter">Filter by file or rule</label>
-        <input type="search" id="findings-filter" placeholder="e.g. debug or settings.env" disabled>
-        <p id="filter-status" role="status" class="note"></p>
-        <ul id="findings"></ul>
-        <div class="actions">
-          <button id="export-pdf" type="button" disabled>Download PDF</button>
-          <button id="export" type="button" class="secondary" disabled>Download JSON</button>
-          <button id="clear" type="button" class="secondary">Clear session</button>
-        </div>
-      </section>
-    </div>
-    <section class="compare-card" aria-labelledby="compare">
-      <div class="compare-copy">
-        <p class="eyebrow">CHANGE REVIEW</p>
-        <h2 id="compare">What changed?</h2>
-        <p>Compare two JSON exports from this dashboard. Line shifts alone don’t change the result.</p>
-        <p class="note">Compare the same files for a fair check. A missing finding is not proof of a fix.</p>
-      </div>
-      <div class="compare-controls">
-        <p><label for="older-report">Older JSON report</label><input id="older-report" type="file" accept=".json,application/json"></p>
-        <p><label for="newer-report">Newer JSON report</label><input id="newer-report" type="file" accept=".json,application/json"></p>
-        <button type="button" id="compare-reports">Compare reports</button>
-        <p id="comparison-status" role="status"></p>
-        <ul id="comparison"></ul>
-      </div>
+    <section class="about-panel" aria-labelledby="about">
+      <div><p class="eyebrow">ABOUT THE PROJECT</p><h2 id="about">A second look,<br>before release.</h2></div>
+      <p>Project Security Check is a lightweight defensive tool. It looks for private key markers, likely hardcoded credentials, debug mode, and wildcard CORS in source and configuration files. Each finding points you to a line and suggests what to do next.</p>
+      <div class="orbit-art" aria-hidden="true"><span>◇</span><i></i><i></i></div>
     </section>
-    <section aria-labelledby="scope">
-      <h2 id="scope">What it checks</h2>
-      <p>Private key markers, likely hardcoded credentials, debug mode, and wildcard CORS. Findings include a location and a suggested fix, not the matching source or credential.</p>
-      <p class="note">These checks can miss issues or flag harmless code. They do not contact websites. For Python analysis, offline HTTP-header review, and Python-specific reports, use the <a href="https://github.com/Rohitbokam/project-security-check#run-the-python-workbench">local workbench</a>.</p>
+    <section class="how-panel" aria-labelledby="how">
+      <p class="eyebrow">HOW IT WORKS</p><h2 id="how">From code to report.</h2>
+      <ol class="feature-grid">
+        <li><span>01</span><h3>Bring your code</h3><p>Pick UTF-8 source or config files, or paste a snippet.</p></li>
+        <li><span>02</span><h3>Review the findings</h3><p>Filter by file or rule. Check each location and suggested fix.</p></li>
+        <li><span>03</span><h3>Track the changes</h3><p>Download a PDF to share or compare two JSON exports.</p></li>
+      </ol>
+    </section>
+    <section class="faq-panel" aria-labelledby="faq">
+      <div><p class="eyebrow">GOOD TO KNOW</p><h2 id="faq">Before you start</h2></div>
+      <div>
+        <details><summary>Do my files leave the tab?</summary><p>No. The browser checker reads files and builds reports on your device. You choose what to download and share.</p></details>
+        <details><summary>Does it scan a live website?</summary><p>No. It checks source and configuration files. Findings need review, and an empty report is not a guarantee of security.</p></details>
+        <details><summary>Can I run deeper Python checks?</summary><p>Yes. The <a href="https://github.com/Rohitbokam/project-security-check#run-the-python-workbench">local workbench</a> checks syntax and runs Bandit without executing submitted code.</p></details>
+      </div>
     </section>
     <footer>Built by <a href="https://github.com/Rohitbokam">Rohit Bokam</a> · <a href="https://github.com/Rohitbokam/project-security-check">View source on GitHub</a></footer>
   </main>
