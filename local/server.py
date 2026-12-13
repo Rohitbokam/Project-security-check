@@ -41,6 +41,16 @@ async def javascript():
     return FileResponse(ROOT / "ui.js", media_type="text/javascript")
 
 
+@app.get("/report.js")
+async def report_javascript():
+    return FileResponse(ROOT / "report.js", media_type="text/javascript")
+
+
+@app.get("/headers.js")
+async def header_javascript():
+    return FileResponse(ROOT / "headers.js", media_type="text/javascript")
+
+
 @app.get("/style.css")
 async def stylesheet():
     return FileResponse(ROOT.parent / "style.css", media_type="text/css")
