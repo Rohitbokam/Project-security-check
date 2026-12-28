@@ -1,6 +1,6 @@
 # Project Security Check
 
-[Project homepage](https://rohitbokam.github.io/project-security-check/) · [Open the checker directly](https://rohitbokam.github.io/project-security-check/checker.html) · [Project status](PROJECT_STATUS.md) · [GitHub Actions](https://github.com/Rohitbokam/project-security-check/actions)
+[Project homepage](https://rohitbokam.github.io/project-security-check/) · [Open the checker directly](https://rohitbokam.github.io/project-security-check/checker.html) · [Project status](PROJECT_STATUS.md) · [Case study and verification](CASE_STUDY.md) · [GitHub Actions](https://github.com/Rohitbokam/project-security-check/actions)
 
 Project Security Check is a defensive code-review tool. It has two parts: a lightweight checker you can use in your browser, and a Python workbench that runs on your computer. Neither needs an account, API key, or AI service.
 
@@ -9,9 +9,9 @@ Project Security Check is a defensive code-review tool. It has two parts: a ligh
 1. Open the [project homepage](https://rohitbokam.github.io/project-security-check/) and select **Open the checker**, or go directly to the [workspace](https://rohitbokam.github.io/project-security-check/checker.html).
 2. Select up to 50 UTF-8 source or configuration files (1 MiB each) and select **Check selected files**. Or expand **Paste source or settings instead** and select **Check pasted text**.
 3. Filter by file name or rule to focus the on-screen list. **Download PDF** and **Download JSON** always include the full report. **Clear session** clears the current inputs, findings and comparison from the page.
-4. Under **Compare reports**, pick an older and a newer JSON export from the browser dashboard (up to 8 MiB each). It counts occurrences by file name and rule, ignoring line shifts. Keep names unique and review the same files both times. A finding missing from the newer report is not proof of a fix; a file may have been skipped, renamed or excluded. Local Bandit JSON uses a different format.
+4. Under **Compare reports**, pick an older and a newer JSON export from the browser dashboard (up to 8 MiB each). Version 2 reports record each selected file’s coverage status. The comparison counts occurrences by file name and rule, ignoring line shifts, and excludes files not fully checked in both reports. Older reports remain readable but display a coverage warning. Keep names unique and review the same files both times. A finding missing from the newer report is not proof of a fix; a file may have been skipped, renamed or excluded. Local Bandit JSON uses a different format.
 
-Only your browser reads the content. The PDF includes a scan summary and a clickable maintainer credit. The JSON contains file labels, line numbers, rule names, suggested fixes and counts, not matched lines or credential values. Review file labels before sharing a report. Files over the size limit or unreadable text are skipped. Each file is capped at 50 findings.
+Only your browser reads the content. The PDF includes a scan summary and a clickable maintainer credit. The JSON contains file labels, line numbers, rule names, suggested fixes and counts, not matched lines or credential values. Review file labels before sharing a report. Files over the size limit or unreadable text are skipped, and their file labels and status are included in version 2 JSON. Duplicate file names in a single review are rejected to avoid ambiguous comparisons. Each file is capped at 50 findings.
 
 To serve the same dashboard locally, run the following from the repository root and open [localhost:8000](http://localhost:8000/). This only serves the static checker; it does not start Bandit. Use a checkout containing no private local data, since the development server exposes files under its serving directory to your own computer.
 
@@ -69,7 +69,9 @@ docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop AL
 
 ## Tests and scope
 
-- Run `node --test local/test_headers.cjs local/test_report.cjs` for header checks, PDF generation, and browser report comparison.
+See [CASE_STUDY.md](CASE_STUDY.md) for the synthetic before/after example, architecture, reproducible checks and validation boundaries.
+
+- Run `node --test local/test_headers.cjs local/test_report.cjs` for header checks, PDF generation, browser rules and report coverage comparison.
 - With the virtual environment active, install `httpx==0.28.1`, then run `python -m unittest local.test_server -v` for the server and Bandit tests.
 - [GitHub Actions](https://github.com/Rohitbokam/project-security-check/actions) runs Gitleaks for tracked repository files and pip-audit for the pinned Linux runtime dependencies. Check the run and artifacts; a failed lookup is not a clean audit.
 - GitHub Pages hosts only the browser checker. Bandit analysis, Python-specific PDFs, and CSV exports run in the local workbench. The public checker exports its own PDF and JSON. The local server has no multi-user authentication; keep it bound to loopback. There are no active URL scans, exploit checks, public backend, or persistent scan history.

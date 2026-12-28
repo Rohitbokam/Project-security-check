@@ -49,7 +49,7 @@ function ruleId(title) {
 
 function readReport(text) {
   const report = JSON.parse(text);
-  if (!report || ![1, undefined].includes(report.version) ||
+  if (!report || ![1, 2, undefined].includes(report.version) ||
       ![report.checked, report.skipped, report.capped].every(n => Number.isInteger(n) && n >= 0 && n <= 50) ||
       !report.checked || report.checked + report.skipped > 50 || report.capped > report.checked ||
       !Array.isArray(report.findings) || report.findings.length > report.checked * 50 ||
@@ -57,19 +57,39 @@ function readReport(text) {
         item.file.length > 0 && Number.isSafeInteger(item.line) && item.line > 0 && ruleId(item.title) !== "R0")) {
     throw new Error("Invalid browser report");
   }
+  if (report.version === 2) {
+    const files = report.files;
+    if (!Array.isArray(files) || files.length !== report.checked + report.skipped ||
+        !files.every(file => file && typeof file.name === "string" && file.name.length > 0 &&
+          file.name.length <= 512 && ["checked", "capped", "skipped"].includes(file.status)) ||
+        new Set(files.map(file => file.name)).size !== files.length ||
+        files.filter(file => file.status === "skipped").length !== report.skipped ||
+        files.filter(file => file.status === "capped").length !== report.capped ||
+        !report.findings.every(item => files.some(file => file.name === item.file && file.status !== "skipped")) ||
+        files.some(file => report.findings.filter(item => item.file === file.name).length > 50)) {
+      throw new Error("Invalid browser report");
+    }
+  }
   return report;
 }
 
 function compareReports(before, after) {
   const groups = new Map();
+  const hasCoverage = before.version === 2 && after.version === 2;
+  const allNames = hasCoverage ? new Set([...before.files, ...after.files].map(file => file.name)) : new Set();
+  const comparable = hasCoverage ? new Set(before.files.filter(file => file.status === "checked" &&
+    after.files.some(item => item.name === file.name && item.status === "checked")).map(file => file.name)) : null;
   for (const [findings, side] of [[before.findings, "older"], [after.findings, "newer"]]) {
     for (const { file, title } of findings) {
+      if (comparable && !comparable.has(file)) continue;
       const key = JSON.stringify([file, title]);
       if (!groups.has(key)) groups.set(key, { file, title, older: 0, newer: 0 });
       groups.get(key)[side]++;
     }
   }
-  const result = { added: 0, removed: 0, shared: 0, rows: [] };
+  const result = { added: 0, removed: 0, shared: 0, rows: [], hasCoverage,
+    comparableFiles: comparable ? comparable.size : null,
+    excludedFiles: comparable ? [...allNames].filter(name => !comparable.has(name)).sort() : [] };
   for (const row of groups.values()) {
     result.added += Math.max(0, row.newer - row.older);
     result.removed += Math.max(0, row.older - row.newer);
@@ -141,9 +161,13 @@ if (typeof document !== "undefined") {
       status.textContent = "Choose between 1 and 50 files.";
       return;
     }
+    if (new Set(selection.map(file => file.name)).size !== selection.length) {
+      status.textContent = "Choose files with unique names so comparisons remain unambiguous.";
+      return;
+    }
     const controls = [scan, files, source, checkPaste, clear].filter(Boolean);
     controls.forEach(control => control.disabled = true);
-    const results = { version: 1, checked: 0, skipped: 0, capped: 0, findings: [] };
+    const results = { version: 2, checked: 0, skipped: 0, capped: 0, files: [], findings: [] };
     progress.max = selection.length;
     try {
       for (const file of selection) {
@@ -151,8 +175,8 @@ if (typeof document !== "undefined") {
         await new Promise(resolve => setTimeout(resolve, 0));
         try {
           if (file.size > 1048576) throw new Error("Large file");
-          const text = await file.text();
-          if (text.includes(String.fromCharCode(0)) || text.includes("�")) throw new Error("Not UTF-8 text");
+          const text = new TextDecoder("utf-8", {fatal: true}).decode(await file.arrayBuffer());
+          if (text.includes(String.fromCharCode(0))) throw new Error("Not UTF-8 text");
           const result = checkText(text);
           for (const finding of result.findings) {
             showFinding(file.name, finding);
@@ -160,8 +184,10 @@ if (typeof document !== "undefined") {
           }
           results.capped += Number(result.truncated);
           results.checked++;
+          results.files.push({name: file.name, status: result.truncated ? "capped" : "checked"});
         } catch {
           results.skipped++;
+          results.files.push({name: file.name, status: "skipped"});
         }
         progress.value = results.checked + results.skipped;
       }
@@ -247,8 +273,14 @@ if (typeof document !== "undefined") {
       const result = compareReports(before, after);
       comparisonStatus.textContent = result.added + " only in newer · " + result.removed +
         " only in older · " + result.shared + " in both.";
-      if (before.skipped || after.skipped || before.capped || after.capped) {
-        comparisonStatus.textContent += " At least one report has skipped or capped files.";
+      if (result.hasCoverage) {
+        comparisonStatus.textContent += " Compared " + result.comparableFiles + " fully checked common files.";
+        if (result.excludedFiles.length) {
+          comparisonStatus.textContent += " Excluded " + result.excludedFiles.length +
+            " missing, skipped or capped files: " + result.excludedFiles.join(", ") + ".";
+        }
+      } else {
+        comparisonStatus.textContent += " Legacy report: file coverage cannot be verified. Differences may reflect missing files.";
       }
       for (const { file, title, older, newer } of result.rows) {
         const item = document.createElement("li");
