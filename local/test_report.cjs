@@ -60,3 +60,72 @@ test("comparison tracks repeated findings and accepts prior browser exports", ()
   assert.deepEqual([result.added, result.removed, result.shared], [1, 0, 1]);
   assert.deepEqual(result.rows.map(({older, newer}) => [older, newer]), [[1, 2]]);
 });
+
+const buildCoverageReport = (files, findings) => readReport(JSON.stringify({
+  version: 2, files,
+  checked: files.filter(file => file.status !== "skipped").length,
+  skipped: files.filter(file => file.status === "skipped").length,
+  capped: files.filter(file => file.status === "capped").length,
+  findings
+}));
+const configFinding = (file, line = 1) => ({file, line, title: "Debug mode enabled"});
+
+test("a file skipped in the newer review is not counted as a removed finding", () => {
+  const older = buildCoverageReport([
+    {name: "a.env", status: "checked"}, {name: "b.env", status: "checked"}
+  ], [configFinding("a.env"), configFinding("b.env")]);
+  const newer = buildCoverageReport([
+    {name: "a.env", status: "checked"}, {name: "b.env", status: "skipped"}
+  ], []);
+  const result = compareReports(older, newer);
+  assert.equal(result.removed, 1);
+  assert.equal(result.comparableFiles, 1);
+  assert.deepEqual(result.excludedFiles, ["b.env"]);
+});
+
+test("missing, new and capped files are excluded from the comparison", () => {
+  const before = buildCoverageReport([
+    {name: "old.env", status: "checked"}, {name: "capped.env", status: "capped"}
+  ], [configFinding("old.env"), configFinding("capped.env")]);
+  const after = buildCoverageReport([
+    {name: "new.env", status: "checked"}, {name: "capped.env", status: "checked"}
+  ], [configFinding("new.env")]);
+  const result = compareReports(before, after);
+  assert.deepEqual([result.added, result.removed, result.shared, result.comparableFiles], [0, 0, 0, 0]);
+  assert.deepEqual(result.excludedFiles, ["capped.env", "new.env", "old.env"]);
+});
+
+test("version 2 report rejects duplicate names and findings from skipped or absent files", () => {
+  assert.throws(() => buildCoverageReport([
+    {name: "a.env", status: "checked"}, {name: "a.env", status: "checked"}
+  ], []), /Invalid browser report/);
+  assert.throws(() => buildCoverageReport([
+    {name: "a.env", status: "checked"}, {name: "b.env", status: "skipped"}
+  ], [configFinding("b.env")]), /Invalid browser report/);
+  assert.throws(() => buildCoverageReport([{name: "a.env", status: "checked"}],
+    [configFinding("missing.env")]), /Invalid browser report/);
+});
+
+test("legacy report comparisons explicitly mark unknown coverage", () => {
+  const before = readReport(JSON.stringify({version: 1, checked: 1, skipped: 0, capped: 0,
+    findings: [configFinding("a.env")]}));
+  const after = buildCoverageReport([{name: "a.env", status: "checked"}], []);
+  assert.equal(compareReports(before, after).hasCoverage, false);
+});
+
+const {checkText} = require("../app.js");
+test("browser checks synthetic settings while ignoring comment and placeholder values", () => {
+  const example = ["# debug=true", "debug=true", "allowed_origins='*'", "password=placeholder",
+    "api_key=demo_only_not_a_real_value"].join("\n");
+  const result = checkText(example);
+  assert.deepEqual(result.findings.map(item => item.title), [
+    "Debug mode enabled", "Wildcard CORS setting", "Possible hardcoded secret"
+  ]);
+  assert.doesNotMatch(JSON.stringify(result), /demo_only_not_a_real_value/);
+});
+test("browser findings cap is disclosed and exactly fifty matches are not truncated", () => {
+  assert.equal(checkText(Array(50).fill("debug=true").join("\n")).truncated, false);
+  const result = checkText(Array(51).fill("debug=true").join("\n"));
+  assert.equal(result.findings.length, 50);
+  assert.equal(result.truncated, true);
+});
